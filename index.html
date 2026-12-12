@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山海行 · 修仙</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 地图选择 -->
+  <section id="screen-menu" class="screen active">
+    <div class="ink-wash"></div>
+    <header class="title-block">
+      <div class="seal">仙</div>
+      <h1>山海行</h1>
+      <p class="subtitle">一念入道 · 万里斩妖</p>
+      <p class="lead">择一仙域，踏入修行。斩尽妖邪，方见本心。</p>
+    </header>
+    <div class="menu-bar">
+      <button id="btn-shop" class="menu-link">商店 · 皮肤装扮</button>
+      <span class="menu-stones">灵石 <b id="menu-stones">0</b></span>
+    </div>
+    <div class="map-list" id="map-list"></div>
+    <div class="menu-foot">
+      <span>WASD 屏幕相对移动</span><i></i><span>空格 翻滚</span><i></i><span>C 冲刺</span><i></i><span>左键 攻击</span><i></i><span>右键 用丹</span>
+    </div>
+  </section>
+
+  <!-- 商店与天赋 -->
+  <section id="screen-shop" class="screen overlay-screen">
+    <div class="shop-modal">
+      <div class="shop-head">
+        <h2>洞天宝阁</h2>
+        <span class="shop-balance">灵石 <b id="shop-stones">0</b></span>
+        <button id="btn-shop-close" class="icon-btn">返回</button>
+      </div>
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="skins">皮肤装扮</button>
+        <button class="shop-tab" data-tab="talents">天赋修行</button>
+      </div>
+      <div class="shop-body" id="shop-body"></div>
+    </div>
+  </section>
+
+  <!-- 二次确认 -->
+  <section id="screen-confirm" class="screen">
+    <div class="modal">
+      <div class="modal-seal">問</div>
+      <h2>确认入界</h2>
+      <p class="modal-line">即将前往 <strong id="confirm-name">—</strong></p>
+      <p class="modal-desc" id="confirm-desc"></p>
+      <div class="confirm-meta" id="confirm-meta"></div>
+      <div class="modal-actions">
+        <button id="btn-cancel" class="btn ghost">再想想</button>
+        <button id="btn-enter" class="btn primary">踏入此界</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 游戏：画布铺满浏览器窗口 -->
+  <section id="screen-game" class="screen game-screen">
+    <canvas id="game"></canvas>
+    <div class="game-topbar">
+      <span class="topbar-title" id="hud-map">—</span>
+      <button id="btn-pause" class="icon-btn" title="暂停">暂停 <kbd>Esc</kbd></button>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div class="game-tip">W 向上 · S 向下 · A 左 · D 右 · 空格 翻滚 · C 冲刺 · 左键 挥剑 · 右键 服丹 · Esc 暂停</div>
+    <!-- 触屏控件（仅触摸设备显示） -->
+    <div id="touch-layer" class="touch-layer">
+      <div id="stick-base" class="stick-base"><div id="stick-knob" class="stick-knob"></div></div>
+      <div class="touch-buttons">
+        <button id="btn-potion" class="touch-btn potion">丹</button>
+        <button id="btn-dash" class="touch-btn dash">风</button>
+        <button id="btn-roll" class="touch-btn roll">闪</button>
+        <button id="btn-atk" class="touch-btn atk">斩</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 暂停 -->
+  <section id="screen-pause" class="screen overlay-screen">
+    <div class="modal">
+      <div class="modal-seal">息</div>
+      <h2>暂且调息</h2>
+      <p class="modal-desc">剑未收鞘，妖气未散。</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn primary">继续前行</button>
+        <button id="btn-quit" class="btn ghost">返回地图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结算 -->
+  <section id="screen-result" class="screen overlay-screen">
+    <div class="modal">
+      <div class="modal-seal" id="result-seal">胜</div>
+      <h2 id="result-title">妖邪尽除</h2>
+      <p class="modal-desc" id="result-desc"></p>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="btn primary">再入此界</button>
+        <button id="btn-back" class="btn ghost">返回地图</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/game/meta.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/game/effects.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/enemy.js"></script>
+<script src="js/game/item.js"></script>
+<script src="js/game/map.js"></script>
+<script src="js/game/quest.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
