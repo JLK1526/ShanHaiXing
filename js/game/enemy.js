@@ -38,6 +38,7 @@
     if (this.dead) return;
     this.hp -= dmg;
     this.hurtFlash = 0.16;
+    X.Audio.play('hit');
     X.Effects.text(this.x, this.y - this.r - 12, '-' + dmg, '#ffe0a0', this.isBoss ? 19 : 15);
     X.Effects.burst(this.x, this.y, this.col.glow, this.isBoss ? 16 : 8);
     if (!this.isBoss) {
@@ -47,6 +48,7 @@
     }
     if (this.hp <= 0) {
       this.hp = 0; this.dead = true;
+      X.Audio.play('kill');
       X.Effects.burst(this.x, this.y, this.col.glow, this.isBoss ? 46 : 18);
       X.Effects.text(this.x, this.y - this.r - 20, this.isBoss ? '妖皇伏诛' : '斩', this.col.glow, this.isBoss ? 26 : 18);
       X.Effects.quake(this.isBoss ? 18 : 3);

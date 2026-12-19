@@ -43,6 +43,7 @@
     this.kills = 0;
     this.stones = 0;
     this.collected = 0;
+    this.hurtCount = 0;      /* 本局被击中次数（用于「一界无伤」成就） */
     this.trail = [];
     this.heartMode = false;   /* 爱心世界：攻击自动切换为爱心发射 */
     this.hearts = [];         /* 心形弹道 */
@@ -50,9 +51,27 @@
     this.orbRange = this.orbLevel * X.TILE; /* 爱心龙珠：每级 +1 列 */
   }
 
+  /* 对局中购买后即时生效：重新读取加成与装扮并同步到当前角色 */
+  Player.prototype.refreshMeta = function () {
+    var b = X.Meta.bonus();
+    var old = this.bonus || {};
+    this.bonus = b;
+    this.skin = X.Meta.currentSkin();
+    var dhp = b.hp - (old.hp || 0);
+    if (dhp > 0) { this.maxHp += dhp; this.hp = Math.min(this.maxHp, this.hp + dhp); }
+    var dpot = b.potion - (old.potion || 0);
+    if (dpot > 0) this.potions += dpot;
+    this.pickupBonus = b.pickup;
+    this.stoneGain = b.stoneGain;
+    this.orbLevel = b.heartOrb || 0;
+    this.orbRange = this.orbLevel * X.TILE;
+  };
+
   Player.prototype.hurt = function (dmg, fromX, fromY) {
     if (this.dead || this.invuln > 0) return false;
     this.invuln = C.hurtInvuln;
+    this.hurtCount++;
+    X.Audio.play('hurt');
     if (this.shield > 0) {
       var absorbed = Math.min(this.shield, dmg);
       this.shield -= absorbed;
@@ -181,6 +200,7 @@
         X.Effects.slash(this.x + Math.cos(aim) * (blade ? 38 : 30), this.y + Math.sin(aim) * (blade ? 38 : 30),
                          aim, blade ? '#dfe9ff' : this.skin.glow);
       }
+      X.Audio.play('swing');
     }
     /* 心形弹道推进 + 命中结算（命中一个敌人即消散） */
     for (var hi = this.hearts.length - 1; hi >= 0; hi--) {
@@ -230,6 +250,7 @@
         this.hp += heal;
         X.Effects.text(this.x, this.y - 24, '+' + heal, '#8fe9c8', 19);
         X.Effects.burst(this.x, this.y, '#8fe9c8', 14);
+        X.Audio.play('heal');
       }
     }
   };

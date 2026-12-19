@@ -108,6 +108,15 @@
     touch.active = true;
   }
 
+  /* 打开弹窗/面板时清空按键与鼠标按住状态，避免关闭后角色一直移动或攻击 */
+  function reset() {
+    keys = Object.create(null);
+    mouse.left = mouse.right = false;
+    mouse.leftPressed = mouse.rightPressed = false;
+    touch.roll = touch.dash = touch.potion = false;
+    touch.rollPressed = touch.dashPressed = touch.potionPressed = false;
+  }
+
   function endFrame() {
     mouse.leftPressed = false;
     mouse.rightPressed = false;
@@ -117,6 +126,7 @@
   X.Input = {
     init: init,
     endFrame: endFrame,
+    reset: reset,
     down: function (code) { return !!keys[code]; },
     anyDown: function () {
       for (var i = 0; i < arguments.length; i++) if (keys[arguments[i]]) return true;

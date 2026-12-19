@@ -4,10 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>山海行 · 修仙</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
+
+  <!-- 右上角登录 -->
+  <div class="corner-auth" id="corner-auth">
+    <span class="auth-user" id="auth-user"></span>
+    <button id="btn-login" class="menu-link login-btn">登录</button>
+  </div>
+  <div id="toast" class="toast"></div>
 
   <!-- 地图选择 -->
   <section id="screen-menu" class="screen active">
@@ -20,6 +28,9 @@
     </header>
     <div class="menu-bar">
       <button id="btn-shop" class="menu-link">商店 · 皮肤装扮</button>
+      <button id="btn-book" class="menu-link">道籍 · 图鉴战绩</button>
+      <button id="btn-daily" class="menu-link daily">每日签到</button>
+      <button id="btn-sound" class="menu-link sound-btn">音效 开</button>
       <span class="menu-stones">灵石 <b id="menu-stones">0</b></span>
     </div>
     <div class="map-list" id="map-list"></div>
@@ -33,7 +44,8 @@
     <div class="shop-modal">
       <div class="shop-head">
         <h2>洞天宝阁</h2>
-        <span class="shop-balance">灵石 <b id="shop-stones">0</b></span>
+        <span class="shop-balance">存档 <b id="shop-stones">0</b></span>
+        <span class="shop-balance shop-run" id="shop-run-box">本局 <b id="shop-run-stones">0</b></span>
         <button id="btn-shop-close" class="icon-btn">返回</button>
       </div>
       <div class="shop-tabs">
@@ -42,6 +54,41 @@
         <button class="shop-tab" data-tab="skills">技能 · 爱心龙珠</button>
       </div>
       <div class="shop-body" id="shop-body"></div>
+    </div>
+  </section>
+
+  <!-- 道籍：图鉴 / 战绩 / 签到 -->
+  <section id="screen-book" class="screen overlay-screen">
+    <div class="shop-modal">
+      <div class="shop-head">
+        <h2>道 籍</h2>
+        <span class="shop-balance">灵石 <b id="book-stones">0</b></span>
+        <button id="btn-book-close" class="icon-btn">返回</button>
+      </div>
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="codex">图鉴</button>
+        <button class="shop-tab" data-tab="stats">战绩 · 成就</button>
+        <button class="shop-tab" data-tab="daily">每日签到</button>
+      </div>
+      <div class="shop-body" id="book-body"></div>
+    </div>
+  </section>
+
+  <!-- 登录 -->
+  <section id="screen-login" class="screen overlay-screen">
+    <div class="modal login-modal">
+      <div class="modal-seal">登</div>
+      <h2>登录</h2>
+      <p class="modal-desc">输入道号与密令，以证身份。</p>
+      <div class="login-fields">
+        <label>道号<input id="login-user" type="text" placeholder="用户名" maxlength="16" autocomplete="username"></label>
+        <label>密令<input id="login-pass" type="password" placeholder="密码" maxlength="32" autocomplete="current-password"></label>
+      </div>
+      <p class="login-err" id="login-err"></p>
+      <div class="modal-actions">
+        <button id="btn-login-cancel" class="btn ghost">取消</button>
+        <button id="btn-login-confirm" class="btn primary">确认登录</button>
+      </div>
     </div>
   </section>
 
@@ -65,9 +112,12 @@
     <canvas id="game"></canvas>
     <div class="game-topbar">
       <span class="topbar-title" id="hud-map">—</span>
-      <button id="btn-pause" class="icon-btn" title="暂停">暂停 <kbd>Esc</kbd></button>
+      <div class="topbar-actions">
+        <button id="btn-game-shop" class="icon-btn" title="商店">商店</button>
+        <button id="btn-game-skill" class="icon-btn" title="技能">技能</button>
+        <button id="btn-pause" class="icon-btn" title="暂停">暂停 <kbd>Esc</kbd></button>
+      </div>
     </div>
-    <div id="toast" class="toast"></div>
     <div class="game-tip">W 向上 · S 向下 · A 左 · D 右 · 空格 翻滚 · C 冲刺 · 左键 挥剑 · 右键 服丹 · Esc 暂停</div>
     <!-- 触屏控件（仅触摸设备显示） -->
     <div id="touch-layer" class="touch-layer">
@@ -114,6 +164,7 @@
 <script src="js/game/meta.js"></script>
 <script src="js/core/utils.js"></script>
 <script src="js/core/input.js"></script>
+<script src="js/core/audio.js"></script>
 <script src="js/game/effects.js"></script>
 <script src="js/game/player.js"></script>
 <script src="js/game/enemy.js"></script>
@@ -121,6 +172,7 @@
 <script src="js/game/map.js"></script>
 <script src="js/game/quest.js"></script>
 <script src="js/ui/hud.js"></script>
+<script src="js/ui/codex.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

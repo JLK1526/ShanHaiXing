@@ -199,6 +199,88 @@
       ],
       items: [[76, 104], [88, 90], [72, 74], [84, 56], [74, 42], [88, 30], [80, 22],
               [80, 100, 'stone'], [84, 80, 'stone'], [80, 66, 'stone'], [80, 44, 'stone'], [84, 34, 'stone']]
+    },
+    {
+      id: 'leixiao',
+      name: '雷霄殿',
+      tag: '天罚降世',
+      difficulty: 4,
+      stars: '★★★★',
+      desc: '雷池翻涌，天罚之殿悬于云上。殿主执掌九霄雷劫，犯天威者皆化为齑粉。',
+      seed: 202405,
+      path: [[80, 109], [82, 96], [70, 86], [70, 72], [84, 62], [84, 50], [72, 40], [72, 28], [80, 18], [80, 12]],
+      ponds: [[44, 68, 11, 9], [116, 82, 10, 8]],
+      arena: [80, 12, 7],
+      palette: {
+        grass: ['#4a4a72', '#51517e', '#5a5a89', '#434369'],
+        grassAlt: '#6b6b9c',
+        path: '#9a94b5', pathEdge: '#827ba1',
+        water: '#6a5ea8', waterDeep: '#473d7d', waterEdge: '#b9a6ee',
+        stone: '#8a89a8', stoneDark: '#6a6988',
+        tree: ['#4a4b80', '#55568f', '#60619d'], trunk: '#46415f',
+        rock: '#7b7a99', flower: ['#c9b6ff', '#a8d8ff', '#e8dfff'],
+        fence: '#6a6587', roof: '#5b4f86', wall: '#d5d0e8', lantern: '#c2a8ff'
+      },
+      mobNames: ['雷妖', '电魅', '劫灵'],
+      mobColors: {
+        1: { body: '#8b86c4', dark: '#55518a', glow: '#d9ccff' },
+        2: { body: '#9a8fd8', dark: '#61598f', glow: '#e2d4ff' },
+        3: { body: '#b09ae0', dark: '#6d5699', glow: '#f0d8ff' }
+      },
+      boss: {
+        name: '九霄雷君', title: '天罚执掌', hp: 1000, dmg: 30, speed: 130, r: 52,
+        color: '#8f7ad6', dark: '#4b3a78', glow: '#dfceff'
+      },
+      zones: [
+        { tier: 1, x: 80, y: 100, r: 13, count: 7 },
+        { tier: 1, x: 70, y: 80, r: 12, count: 7 },
+        { tier: 2, x: 84, y: 60, r: 12, count: 7 },
+        { tier: 2, x: 72, y: 40, r: 11, count: 7 },
+        { tier: 3, x: 80, y: 26, r: 10, count: 6 }
+      ],
+      items: [[78, 104], [70, 88], [84, 72], [84, 54], [72, 40], [80, 28], [80, 20],
+              [82, 100, 'stone'], [72, 80, 'stone'], [80, 66, 'stone'], [78, 44, 'stone'], [80, 18, 'stone']]
+    },
+    {
+      id: 'xueyue',
+      name: '血月魔渊',
+      tag: '血月当空',
+      difficulty: 5,
+      stars: '★★★★★',
+      desc: '血月映照魔渊，怨煞凝成不朽魔躯。渊底魔祖苏醒，生灵尽为其血食。',
+      seed: 202406,
+      path: [[80, 109], [76, 96], [88, 86], [88, 72], [74, 62], [74, 50], [86, 40], [86, 28], [80, 18], [80, 12]],
+      ponds: [[48, 58, 10, 8], [112, 70, 11, 9]],
+      arena: [80, 12, 7],
+      palette: {
+        grass: ['#5a3038', '#63353d', '#6c3c43', '#522a32'],
+        grassAlt: '#7d4a50',
+        path: '#8f6a63', pathEdge: '#75534e',
+        water: '#9c3a46', waterDeep: '#6f2530', waterEdge: '#e08a8f',
+        stone: '#8c6e6e', stoneDark: '#6a5050',
+        tree: ['#6b2f3c', '#793845', '#87414d'], trunk: '#4b2a2c',
+        rock: '#7d6161', flower: ['#ff8a8a', '#ffc0b0', '#e8b0c0'],
+        fence: '#6e4d4d', roof: '#8c3d46', wall: '#e0c4b8', lantern: '#ff9a8a'
+      },
+      mobNames: ['血煞', '魔瞳', '渊魔'],
+      mobColors: {
+        1: { body: '#b0616b', dark: '#6e3540', glow: '#ffb3b8' },
+        2: { body: '#c16a70', dark: '#7a3a44', glow: '#ffc2c0' },
+        3: { body: '#d07874', dark: '#8a4042', glow: '#ffd0c0' }
+      },
+      boss: {
+        name: '血月魔祖', title: '渊底苏醒', hp: 1300, dmg: 34, speed: 138, r: 54,
+        color: '#c04a56', dark: '#70242e', glow: '#ffb0b8'
+      },
+      zones: [
+        { tier: 1, x: 80, y: 100, r: 13, count: 8 },
+        { tier: 1, x: 88, y: 80, r: 12, count: 7 },
+        { tier: 2, x: 74, y: 60, r: 12, count: 8 },
+        { tier: 2, x: 86, y: 40, r: 11, count: 7 },
+        { tier: 3, x: 80, y: 26, r: 10, count: 7 }
+      ],
+      items: [[76, 104], [88, 88], [74, 72], [86, 54], [74, 40], [86, 28], [80, 20],
+              [82, 100, 'stone'], [88, 80, 'stone'], [80, 66, 'stone'], [82, 44, 'stone'], [80, 18, 'stone']]
     }
   ];
 

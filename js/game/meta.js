@@ -44,9 +44,28 @@
     { id: 'heartOrb', name: '爱心龙珠', desc: '每级攻击范围 +1 列（32 像素）', max: 5, base: 16, kind: 'skill' }
   ];
 
+  /* 成就：条件达成自动解锁并发放灵石 */
+  var ACHIEVEMENTS = [
+    { id: 'first_kill', name: '初斩妖邪', desc: '累计斩妖 1 名', need: 1, reward: 10 },
+    { id: 'kill_50', name: '斩妖五十', desc: '累计斩妖 50 名', need: 50, reward: 15 },
+    { id: 'kill_200', name: '斩妖两百', desc: '累计斩妖 200 名', need: 200, reward: 20 },
+    { id: 'first_win', name: '首战告捷', desc: '首次通关任意仙域', need: 1, reward: 15 },
+    { id: 'win_10', name: '十战十胜', desc: '累计通关 10 次', need: 10, reward: 20 },
+    { id: 'win_30', name: '三十战功', desc: '累计通关 30 次', need: 30, reward: 20 },
+    { id: 'swift', name: '一瞬斩妖', desc: '单局通关用时不超过 60 秒', need: 1, reward: 20 },
+    { id: 'explorer', name: '踏遍仙域', desc: '通关全部 6 座仙域', need: 6, reward: 20 },
+    { id: 'flawless', name: '一界无伤', desc: '单局未被妖物击中即通关', need: 1, reward: 20 },
+    { id: 'rich', name: '灵石千涸', desc: '累计入账灵石 1000 枚', need: 1000, reward: 20 },
+    { id: 'collector', name: '衣钵传人', desc: '集齐全部 5 套道袍', need: 5, reward: 20 },
+    { id: 'master', name: '天道酬勤', desc: '任一天赋修至满级', need: 5, reward: 20 }
+  ];
+
   var defaults = function () {
-    return { stones: 0, skin: 'moon', owned: ['moon'],
-      talents: { atk: 0, hp: 0, spd: 0, dodge: 0, potion: 0, pickup: 0, heartOrb: 0 } };
+    return { stones: 0, skin: 'moon', owned: ['moon'], user: '',
+      talents: { atk: 0, hp: 0, spd: 0, dodge: 0, potion: 0, pickup: 0, heartOrb: 0 },
+      stats: { runs: 0, wins: 0, kills: 0, earned: 0, flawless: 0, fastest: 0, fastestMap: '', maps: {} },
+      ach: {},
+      daily: { date: '', streak: 0 } };
   };
 
   var data = defaults();
@@ -60,12 +79,26 @@
         /* 原地写入：保持 X.Meta.data 引用稳定（重新赋值会让外部引用失效） */
         data.stones = Math.max(0, d.stones | 0);
         data.skin = typeof d.skin === 'string' ? d.skin : 'moon';
+        data.user = typeof d.user === 'string' ? d.user.slice(0, 16) : '';
         data.owned = Array.isArray(d.owned) ? d.owned.filter(function (s) { return skinById(s); }) : ['moon'];
         if (data.owned.indexOf('moon') < 0) data.owned.unshift('moon');
         if (data.owned.indexOf(data.skin) < 0) data.skin = 'moon';
         TALENTS.forEach(function (t) {
           data.talents[t.id] = Math.min(t.max, Math.max(0, d.talents && (d.talents[t.id] | 0)));
         });
+        var st = d.stats || {};
+        data.stats.runs = Math.max(0, st.runs | 0);
+        data.stats.wins = Math.max(0, st.wins | 0);
+        data.stats.kills = Math.max(0, st.kills | 0);
+        data.stats.earned = Math.max(0, st.earned | 0);
+        data.stats.flawless = Math.max(0, st.flawless | 0);
+        data.stats.fastest = st.fastest > 0 ? st.fastest : 0;
+        data.stats.fastestMap = typeof st.fastestMap === 'string' ? st.fastestMap : '';
+        data.stats.maps = (st.maps && typeof st.maps === 'object') ? st.maps : {};
+        data.ach = (d.ach && typeof d.ach === 'object') ? d.ach : {};
+        data.daily = (d.daily && typeof d.daily === 'object')
+          ? { date: typeof d.daily.date === 'string' ? d.daily.date : '', streak: Math.max(0, d.daily.streak | 0) }
+          : { date: '', streak: 0 };
       }
     } catch (e) { usable = false; }
     return data;
@@ -95,12 +128,38 @@
     return data.stones;
   }
 
-  function buySkin(id) {
+  /* 直接设定灵石数额（登录奖励用），保证数值真实可用 */
+  function setStones(n) {
+    data.stones = Math.max(0, n | 0);
+    save();
+    return data.stones;
+  }
+
+  /* 只存道号，不存密令 */
+  function setUser(name) {
+    data.user = String(name || '').slice(0, 16);
+    save();
+    return data.user;
+  }
+
+  /* 可用余额：存档灵石 + 对局中的本局灵石（pocket 传入时；本局灵石不计入存档总数） */
+  function available(pocket) {
+    return data.stones + (pocket ? Math.max(0, pocket.stones | 0) : 0);
+  }
+
+  /* 扣费：优先扣本局灵石（不计入存档总数，结算时也不再入账），不足再扣存档灵石 */
+  function spend(amount, pocket) {
+    var fromPocket = Math.min(pocket ? Math.max(0, pocket.stones | 0) : 0, amount);
+    if (pocket) pocket.stones -= fromPocket;
+    data.stones -= (amount - fromPocket);
+  }
+
+  function buySkin(id, pocket) {
     var s = skinById(id);
-    if (!s || data.owned.indexOf(id) >= 0 || data.stones < s.price) return false;
-    data.stones -= s.price;
+    if (!s || data.owned.indexOf(id) >= 0 || available(pocket) < s.price) return false;
     data.owned.push(id);
     data.skin = id;
+    spend(s.price, pocket);
     save();
     return true;
   }
@@ -112,11 +171,11 @@
     return true;
   }
 
-  function buyTalent(id) {
+  function buyTalent(id, pocket) {
     var t = talentById(id), lv = data.talents[id] || 0;
-    if (!t || lv >= t.max || data.stones < talentPrice(t, lv)) return false;
-    data.stones -= talentPrice(t, lv);
+    if (!t || lv >= t.max || available(pocket) < talentPrice(t, lv)) return false;
     data.talents[id] = lv + 1;
+    spend(talentPrice(t, lv), pocket);
     save();
     return true;
   }
@@ -137,15 +196,110 @@
     };
   }
 
+  /* ---------- 战绩 ---------- */
+
+  /* 记录一局结果，返回本次新解锁的成就 */
+  function addRun(res) {
+    var s = data.stats;
+    s.runs++;
+    s.kills += res.kills || 0;
+    s.earned += res.earned || 0;
+    if (res.win) {
+      s.wins++;
+      var t = Math.round((res.time || 0) * 10) / 10;
+      if (!s.maps[res.mapId] || t < s.maps[res.mapId]) s.maps[res.mapId] = t;
+      if (!s.fastest || t < s.fastest) { s.fastest = t; s.fastestMap = res.mapName || ''; }
+      if (res.flawless) s.flawless++;
+    }
+    save();
+    return checkAchievements();
+  }
+
+  /* 成就当前进度 */
+  function achValue(a) {
+    var s = data.stats;
+    if (a.id === 'first_kill' || a.id === 'kill_50' || a.id === 'kill_200') return s.kills;
+    if (a.id === 'first_win' || a.id === 'win_10' || a.id === 'win_30') return s.wins;
+    if (a.id === 'swift') return (s.fastest > 0 && s.fastest <= 60) ? 1 : 0;
+    if (a.id === 'explorer') return Object.keys(s.maps).length;
+    if (a.id === 'flawless') return s.flawless;
+    if (a.id === 'rich') return s.earned;
+    if (a.id === 'collector') return data.owned.length;
+    if (a.id === 'master') {
+      var m = 0;
+      TALENTS.forEach(function (t) { m = Math.max(m, data.talents[t.id] || 0); });
+      return m;
+    }
+    return 0;
+  }
+
+  /* 达成即解锁并发放灵石 */
+  function checkAchievements() {
+    var got = [];
+    ACHIEVEMENTS.forEach(function (a) {
+      if (data.ach[a.id]) return;
+      if (achValue(a) >= a.need) {
+        data.ach[a.id] = 1;
+        data.stones += a.reward;
+        got.push(a);
+      }
+    });
+    if (got.length) save();
+    return got;
+  }
+
+  function isAchUnlocked(id) { return !!data.ach[id]; }
+
+  /* ---------- 每日签到 ---------- */
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function today() { return dayKey(new Date()); }
+  function yesterday() { var d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }
+
+  function dailyReward(streakBefore) { return Math.min(30, 10 + Math.max(0, streakBefore) * 4); }
+
+  function dailyStatus() {
+    var claimed = data.daily.date === today();
+    return {
+      claimed: claimed,
+      streak: data.daily.streak,
+      reward: dailyReward(data.daily.streak)
+    };
+  }
+
+  function dailyClaim() {
+    if (data.daily.date === today()) {
+      return { ok: false, reason: '今日已签到', streak: data.daily.streak, reward: 0 };
+    }
+    var streak = data.daily.date === yesterday() ? data.daily.streak + 1 : 1;
+    var reward = dailyReward(streak - 1);
+    data.daily.date = today();
+    data.daily.streak = streak;
+    data.stones += reward;
+    save();
+    checkAchievements();
+    return { ok: true, reward: reward, streak: streak };
+  }
+
   X.Meta = {
-    SKINS: SKINS, TALENTS: TALENTS,
+    SKINS: SKINS, TALENTS: TALENTS, ACHIEVEMENTS: ACHIEVEMENTS,
     data: data, load: load, save: save,
     skinById: skinById, talentById: talentById, talentPrice: talentPrice,
     currentSkin: function () { return skinById(data.skin) || SKINS[0]; },
-    addStones: addStones, buySkin: buySkin, equipSkin: equipSkin,
+    addStones: addStones, setStones: setStones, setUser: setUser,
+    buySkin: buySkin, equipSkin: equipSkin,
     buyTalent: buyTalent, bonus: bonus,
-    /* 测试/调试用：重置存档 */
-    reset: function () { data = defaults(); save(); }
+    available: available,
+    addRun: addRun, checkAchievements: checkAchievements,
+    achValue: achValue, isAchUnlocked: isAchUnlocked,
+    dailyClaim: dailyClaim, dailyStatus: dailyStatus,
+    /* 测试/调试用：重置存档（原地写入，保持 data 引用稳定） */
+    reset: function () {
+      var d = defaults();
+      Object.keys(d).forEach(function (k) { data[k] = d[k]; });
+      save();
+    }
   };
 
   load();

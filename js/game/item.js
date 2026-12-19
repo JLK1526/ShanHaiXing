@@ -21,26 +21,31 @@
         player.potions++;
         X.Effects.text(this.x, this.y - 14, '回春丹 +1', '#8fe9c8', 15);
         X.Effects.burst(this.x, this.y, '#8fe9c8', 12);
+        X.Audio.play('pickup');
       } else if (this.type === 'water') {
         var heal = Math.min(30, player.maxHp - player.hp);
         player.hp += heal;
         X.Effects.text(this.x, this.y - 14, '仙水 +' + Math.round(heal), '#7fe3ff', 16);
         X.Effects.burst(this.x, this.y, '#7fe3ff', 14);
+        X.Audio.play('heal');
       } else if (this.type === 'shield') {
         player.shield = Math.min(100, player.shield + 50);
         player.shieldMax = Math.max(player.shieldMax, player.shield);
         X.Effects.text(this.x, this.y - 14, '护盾 +50', '#9fe4ff', 16);
         X.Effects.burst(this.x, this.y, '#9fe4ff', 14);
+        X.Audio.play('pickup');
       } else if (this.type === 'qi') {
         player.qiTimer = Math.min(14, player.qiTimer + 8);
         X.Effects.text(this.x, this.y - 14, '聚气 · 增伤', player.skin.glow, 16);
         X.Effects.burst(this.x, this.y, player.skin.glow, 14);
+        X.Audio.play('pickup');
       } else if (this.type === 'blade') {
         /* 剑刃：短时进入剑意，攻击范围、扇形与伤害全面提升 */
         player.bladeTimer = Math.min(20, player.bladeTimer + 10);
         X.Effects.text(this.x, this.y - 14, '剑意 · 御剑', '#d8e6ff', 16);
         X.Effects.burst(this.x, this.y, '#cfe0ff', 16);
         X.Effects.ring(this.x, this.y, '#d6e4ff', 64, 0.45, 3);
+        X.Audio.play('skill');
       } else if (this.type === 'frost') {
         /* 冰霜：范围寒爆，冻结并减速周身妖物 */
         var R = 250, hit = 0;
@@ -58,6 +63,7 @@
         X.Effects.burst(this.x, this.y, '#cfeeff', 24);
         X.Effects.quake(5);
         X.Effects.text(this.x, this.y - 42, hit > 0 ? '玄冰 · 冰封 ' + hit : '玄冰 · 扩散', '#9fe0ff', 17);
+        X.Audio.play('skill');
       } else if (this.type === 'thunder') {
         /* 引雷：天雷连击最近数敌，附带短暂眩晕 */
         var cands = [];
@@ -82,11 +88,13 @@
         }
         X.Effects.quake(7);
         X.Effects.text(this.x, this.y - 42, n > 0 ? '引雷 · 破邪 ' + n : '引雷 · 空响', '#ffe08a', 17);
+        X.Audio.play('skill');
       } else {
         var gain = 1 + (player.stoneGain || 0);
         player.stones += gain;
         X.Effects.text(this.x, this.y - 14, '灵石 +' + gain, '#9ad7ff', 15);
         X.Effects.burst(this.x, this.y, '#9ad7ff', 12);
+        X.Audio.play('coin');
       }
     }
   };
