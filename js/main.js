@@ -65,8 +65,12 @@
       });
       html += '</div>';
     } else {
-      html = '<p class="shop-hint">天赋永久生效，每级消耗递增灵石。</p><div class="talent-list">';
-      X.Meta.TALENTS.forEach(function (t) {
+      var isSkill = shopTab === 'skills';
+      var list = X.Meta.TALENTS.filter(function (t) { return (t.kind === 'skill') === isSkill; });
+      html = '<p class="shop-hint">' +
+        (isSkill ? '爱心龙珠：每升一级，攻击范围增加 1 列（32 像素）。' : '天赋永久生效，每级消耗递增灵石。') +
+        '</p><div class="talent-list">';
+      list.forEach(function (t) {
         var lv = d.talents[t.id] || 0;
         var max = lv >= t.max;
         var price = X.Meta.talentPrice(t, lv);

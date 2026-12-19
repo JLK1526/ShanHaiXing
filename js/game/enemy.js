@@ -112,7 +112,10 @@
 
     if (!player.dead && this.atkCd <= 0 && d < this.r + player.r + 6) {
       var dmg = this.chargeState === 'charge' ? Math.round(this.dmg * 1.4) : this.dmg;
-      if (player.hurt(dmg, this.x, this.y)) this.atkCd = 0.95;
+      if (player.hurt(dmg, this.x, this.y)) {
+        this.atkCd = 0.95;
+        if (map.cfg && map.cfg.mode === 'heart') X.Effects.hearts(this.x, this.y, '#ff8fb8', 8);
+      }
     }
   };
 

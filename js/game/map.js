@@ -38,7 +38,7 @@
       self.items.push(new X.Item(it[0] * T + T / 2, it[1] * T + T / 2, type));
     });
     /* 沿路径与野外补充随机道具：仙水 / 护盾 / 聚气 / 丹药 / 灵石 / 剑刃 / 冰霜 / 引雷 */
-    var extras = [['water', 14], ['shield', 9], ['qi', 9], ['herb', 12], ['stone', 12],
+    var extras = [['water', 14], ['shield', 9], ['qi', 9], ['herb', 12], ['stone', 24],
                   ['blade', 8], ['frost', 8], ['thunder', 6]];
     extras.forEach(function (pair) {
       for (var k = 0; k < pair[1]; k++) {

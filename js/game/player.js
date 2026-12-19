@@ -44,6 +44,10 @@
     this.stones = 0;
     this.collected = 0;
     this.trail = [];
+    this.heartMode = false;   /* 爱心世界：攻击自动切换为爱心发射 */
+    this.hearts = [];         /* 心形弹道 */
+    this.orbLevel = b.heartOrb || 0;
+    this.orbRange = this.orbLevel * X.TILE; /* 爱心龙珠：每级 +1 列 */
   }
 
   Player.prototype.hurt = function (dmg, fromX, fromY) {
@@ -72,6 +76,7 @@
   Player.prototype.update = function (dt, map, cam) {
     if (this.dead) return;
     var input = X.Input;
+    this.heartMode = !!(map && map.cfg && map.cfg.mode === 'heart');
     this.animT += dt;
     if (this.invuln > 0) this.invuln -= dt;
     if (this.attackCd > 0) this.attackCd -= dt;
@@ -85,7 +90,7 @@
 
     /* 剑意：攻击范围、扇形与伤害全面提升 */
     var blade = this.bladeTimer > 0;
-    var atkRange = C.attackRange + (blade ? 44 : 0);
+    var atkRange = C.attackRange + (blade ? 44 : 0) + this.orbRange;
     var atkArc = C.attackArc + (blade ? 0.45 : 0);
     var atkBonus = blade ? 14 : 0;
 
@@ -164,11 +169,37 @@
       this.attackCd = C.attackCd;
       this.attackTimer = 0.24;
       this.attackId++;
-      this.attackHitDelay = 0.1;
-      this.attackHitDone = false;
       this.face = aim;
-      X.Effects.slash(this.x + Math.cos(aim) * (blade ? 38 : 30), this.y + Math.sin(aim) * (blade ? 38 : 30),
-                       aim, blade ? '#dfe9ff' : this.skin.glow);
+      var dmg = C.attackDmg + this.bonus.atk + atkBonus + (this.qiTimer > 0 ? 16 : 0);
+      if (this.heartMode) {
+        /* 爱心世界：近战扇形判定改为心形弹道，射程同样受爱心龙珠加成 */
+        this.attackHitDone = true;
+        this.fireHeart(aim, atkRange, dmg);
+      } else {
+        this.attackHitDelay = 0.1;
+        this.attackHitDone = false;
+        X.Effects.slash(this.x + Math.cos(aim) * (blade ? 38 : 30), this.y + Math.sin(aim) * (blade ? 38 : 30),
+                         aim, blade ? '#dfe9ff' : this.skin.glow);
+      }
+    }
+    /* 心形弹道推进 + 命中结算（命中一个敌人即消散） */
+    for (var hi = this.hearts.length - 1; hi >= 0; hi--) {
+      var sh = this.hearts[hi];
+      var mx = sh.vx * dt, my = sh.vy * dt;
+      sh.x += mx; sh.y += my;
+      sh.travelled += Math.hypot(mx, my);
+      var hit = false;
+      for (var ei = 0; ei < map.enemies.length; ei++) {
+        var en = map.enemies[ei];
+        if (en.dead) continue;
+        if (X.dist(sh.x, sh.y, en.x, en.y) < sh.r + en.r) {
+          en.hurt(sh.dmg, sh.x, sh.y);
+          X.Effects.hearts(sh.x, sh.y, '#ffd0e4', 10);
+          hit = true;
+          break;
+        }
+      }
+      if (hit || sh.travelled >= sh.range) this.hearts.splice(hi, 1);
     }
     /* 命中判定：倒计时跨零时结算一次，避免低帧率下整帧跳过判定 */
     if (!this.attackHitDone && this.attackHitDelay > 0) {
@@ -201,6 +232,15 @@
         X.Effects.burst(this.x, this.y, '#8fe9c8', 14);
       }
     }
+  };
+
+  /* 爱心发射：以心形弹道替代扇形挥砍 */
+  Player.prototype.fireHeart = function (aim, range, dmg) {
+    var speed = 560;
+    var sx = this.x + Math.cos(aim) * 18, sy = this.y + Math.sin(aim) * 18;
+    this.hearts.push({ x: sx, y: sy, vx: Math.cos(aim) * speed, vy: Math.sin(aim) * speed,
+      range: range, travelled: 0, dmg: dmg, r: 9 });
+    X.Effects.hearts(sx, sy, '#ff9fc4', 8);
   };
 
   Player.prototype.pushTrail = function () {
@@ -277,11 +317,40 @@
     this.drawBody(ctx, sx, sy, this.face, false, bob);
     ctx.restore();
 
+    /* 爱心龙珠：环绕的粉色心珠，等级越高越多 */
+    if (this.orbLevel > 0) {
+      ctx.save();
+      ctx.fillStyle = '#ff9fc4'; ctx.shadowColor = '#ff7aa8'; ctx.shadowBlur = 10;
+      for (var o = 0; o < this.orbLevel; o++) {
+        var oa = t * 2 + o * (Math.PI * 2 / this.orbLevel);
+        X.Effects.heartPath(ctx, sx + Math.cos(oa) * 25, sy + Math.sin(oa) * 19, 4);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* 爱心发射：飞行中的心形弹道 */
+    for (var h = 0; h < this.hearts.length; h++) {
+      var sh = this.hearts[h];
+      var hsx = sh.x - cam.x, hsy = sh.y - cam.y;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.25, 1 - sh.travelled / sh.range);
+      ctx.shadowColor = '#ff7aa8'; ctx.shadowBlur = 14;
+      ctx.fillStyle = '#ff6f9e';
+      X.Effects.heartPath(ctx, hsx, hsy, 9);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffe0ec';
+      X.Effects.heartPath(ctx, hsx - 1, hsy - 1, 4);
+      ctx.fill();
+      ctx.restore();
+    }
+
     /* 攻击弧光：以角色为中心，指向面朝方向 */
-    if (this.attackTimer > 0) {
+    if (this.attackTimer > 0 && !this.heartMode) {
       var p = 1 - this.attackTimer / 0.24;
       var bladeNow = this.bladeTimer > 0;
-      var ar = bladeNow ? 64 : 46;
+      var ar = (bladeNow ? 64 : 46) + this.orbRange;
       var acol = bladeNow ? '#dfe9ff' : this.skin.glow;
       var half = bladeNow ? 1.1 : 0.85;
       ctx.save();
@@ -299,6 +368,15 @@
       ctx.beginPath();
       ctx.arc(0, 0, ar - 6, this.face - (half - 0.05) + p * 0.5, this.face + (half - 0.05) + p * 0.5);
       ctx.stroke();
+      ctx.restore();
+    }
+    /* 爱心世界出招反馈：心形气环 */
+    if (this.attackTimer > 0 && this.heartMode) {
+      ctx.save();
+      ctx.globalAlpha = this.attackTimer / 0.24;
+      ctx.strokeStyle = '#ff9fc4'; ctx.lineWidth = 2;
+      ctx.shadowColor = '#ff7aa8'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
   };

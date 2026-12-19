@@ -6,46 +6,47 @@
 
   /* 皮肤：多套配色 + 特效（纯代码绘制，零素材） */
   var SKINS = [
-    { id: 'moon', name: '月白道袍', desc: '清门正统，素白如雪', price: 0,
+    { id: 'moon', name: '月白道袍', desc: '清门正统，素白如雪', price: 10,
       robe: ['#fbfdf7', '#e6f2e8', '#a9ccbd'], edge: 'rgba(38,96,86,.65)',
       sleeve: ['#276a60', '#3f9784'], hair: ['#17292b', '#20383a'],
       hairTop: '#122224', hairIn: '#1d3234', face: '#f0d3b3', pin: '#e9d08a',
       jewel: '#bff0dd', ribbon: 'rgba(70,170,148,.85)', glow: '#b8f5df', halo: 0 },
-    { id: 'cinnabar', name: '丹霞剑宗', desc: '赤霞映剑，锋芒如火', price: 120,
+    { id: 'cinnabar', name: '丹霞剑宗', desc: '赤霞映剑，锋芒如火', price: 12,
       robe: ['#fff3ea', '#f7d9c4', '#d99a7c'], edge: 'rgba(132,58,40,.68)',
       sleeve: ['#9c3f34', '#c36652'], hair: ['#2a1c1a', '#3a2622'],
       hairTop: '#1f1413', hairIn: '#2c1d1a', face: '#f3d4b6', pin: '#f0c46a',
       jewel: '#ffd9a0', ribbon: 'rgba(214,110,80,.9)', glow: '#ffb08a', halo: 1 },
-    { id: 'azure', name: '青冥灵君', desc: '踏云驭风，寒意生辉', price: 220,
+    { id: 'azure', name: '青冥灵君', desc: '踏云驭风，寒意生辉', price: 14,
       robe: ['#f0f9ff', '#cfe6f2', '#8fb8cf'], edge: 'rgba(30,86,116,.7)',
       sleeve: ['#225877', '#3f87a8'], hair: ['#16242e', '#203542'],
       hairTop: '#101d26', hairIn: '#1a2c38', face: '#eed2b6', pin: '#a8dcea',
       jewel: '#b6ecff', ribbon: 'rgba(120,198,226,.9)', glow: '#9fe4ff', halo: 2 },
-    { id: 'violet', name: '紫霄秘主', desc: '玄门秘法，紫气东来', price: 360,
+    { id: 'violet', name: '紫霄秘主', desc: '玄门秘法，紫气东来', price: 17,
       robe: ['#f6efff', '#ddc9ef', '#ac86cf'], edge: 'rgba(92,48,124,.7)',
       sleeve: ['#5c3587', '#8358b0'], hair: ['#1c1626', '#2a2138'],
       hairTop: '#140f1c', hairIn: '#211a2e', face: '#f0d3bd', pin: '#d9b6f0',
       jewel: '#e0baff', ribbon: 'rgba(170,120,220,.9)', glow: '#d9aaff', halo: 3 },
-    { id: 'gold', name: '太金战尊', desc: '金甲曜日，万邪辟易', price: 520,
+    { id: 'gold', name: '太金战尊', desc: '金甲曜日，万邪辟易', price: 20,
       robe: ['#fff9e6', '#f2e0a8', '#c9a24f'], edge: 'rgba(128,92,26,.72)',
       sleeve: ['#8a6420', '#b8913c'], hair: ['#241d14', '#33291c'],
       hairTop: '#1a150e', hairIn: '#282016', face: '#f2d9b8', pin: '#ffe9a0',
       jewel: '#fff0b0', ribbon: 'rgba(230,190,90,.92)', glow: '#ffe08a', halo: 4 }
   ];
 
-  /* 天赋：用户选定三组——攻击生命 / 移速闪避 / 丹药拾取 */
+  /* 天赋：攻击生命 / 移速闪避 / 丹药拾取；爱心龙珠为商店技能 */
   var TALENTS = [
-    { id: 'atk', name: '锋芒', desc: '每级剑伤 +5', max: 5, base: 60 },
-    { id: 'hp', name: '固元', desc: '每级气血上限 +18', max: 5, base: 60 },
-    { id: 'spd', name: '疾行', desc: '每级移速 +14', max: 5, base: 50 },
-    { id: 'dodge', name: '灵逸', desc: '每级翻滚/冲刺冷却 -9%', max: 4, base: 80 },
-    { id: 'potion', name: '丹心', desc: '每级初始丹药 +1、疗效 +10', max: 4, base: 70 },
-    { id: 'pickup', name: '纳灵', desc: '每级拾取范围 +5、灵石收益 +1', max: 4, base: 70 }
+    { id: 'atk', name: '锋芒', desc: '每级剑伤 +5', max: 5, base: 12 },
+    { id: 'hp', name: '固元', desc: '每级气血上限 +18', max: 5, base: 11 },
+    { id: 'spd', name: '疾行', desc: '每级移速 +14', max: 5, base: 10 },
+    { id: 'dodge', name: '灵逸', desc: '每级翻滚/冲刺冷却 -9%', max: 4, base: 13 },
+    { id: 'potion', name: '丹心', desc: '每级初始丹药 +1、疗效 +10', max: 4, base: 14 },
+    { id: 'pickup', name: '纳灵', desc: '每级拾取范围 +5、灵石收益 +1', max: 4, base: 15 },
+    { id: 'heartOrb', name: '爱心龙珠', desc: '每级攻击范围 +1 列（32 像素）', max: 5, base: 16, kind: 'skill' }
   ];
 
   var defaults = function () {
     return { stones: 0, skin: 'moon', owned: ['moon'],
-      talents: { atk: 0, hp: 0, spd: 0, dodge: 0, potion: 0, pickup: 0 } };
+      talents: { atk: 0, hp: 0, spd: 0, dodge: 0, potion: 0, pickup: 0, heartOrb: 0 } };
   };
 
   var data = defaults();
@@ -85,7 +86,8 @@
     return null;
   }
 
-  function talentPrice(t, level) { return t.base * (level + 1); }
+  /* 单次购买价 = 基础价 + 当前等级：既随等级递增，又始终落在 10-20 灵石 */
+  function talentPrice(t, level) { return t.base + level; }
 
   function addStones(n) {
     data.stones += Math.max(0, n | 0);
@@ -130,7 +132,8 @@
       potion: t.potion,
       potionHeal: t.potion * 10,
       pickup: t.pickup * 5,
-      stoneGain: t.pickup
+      stoneGain: t.pickup,
+      heartOrb: t.heartOrb || 0
     };
   }
 

@@ -22,6 +22,22 @@
   function slash(x, y, angle, color) {
     slashes.push({ x: x, y: y, angle: angle, life: 0.2, max: 0.2, color: color || '#b8f5df' });
   }
+  /* 心形路径：爱心世界专用，供弹道与粒子共用 */
+  function heartPath(ctx, x, y, size) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + size * 0.72);
+    ctx.bezierCurveTo(x - size * 1.35, y - size * 0.18, x - size * 0.62, y - size * 1.05, x, y - size * 0.42);
+    ctx.bezierCurveTo(x + size * 0.62, y - size * 1.05, x + size * 1.35, y - size * 0.18, x, y + size * 0.72);
+    ctx.closePath();
+  }
+  /* 爱心迸射粒子 */
+  function hearts(x, y, color, n) {
+    for (var i = 0; i < (n || 8); i++) {
+      var a = X.rand(0, Math.PI * 2), s = X.rand(50, 170), life = X.rand(0.45, 0.85);
+      particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40,
+        life: life, max: life, color: color || '#ff8fb8', size: X.rand(3, 7), shape: 'heart' });
+    }
+  }
   /* 扩散光环：冰爆 / 剑意 / 落雷的范围反馈 */
   function ring(x, y, color, maxR, life, width) {
     var l = life || 0.5;
@@ -68,7 +84,12 @@
       var p = particles[i];
       ctx.globalAlpha = Math.max(0, p.life / p.max);
       ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      if (p.shape === 'heart') {
+        heartPath(ctx, p.x, p.y, p.size);
+        ctx.fill();
+      } else {
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
     }
     for (i = 0; i < slashes.length; i++) {
       var s = slashes[i];
@@ -132,6 +153,7 @@
 
   X.Effects = {
     text: text, burst: burst, slash: slash, ring: ring, bolt: bolt,
+    heartPath: heartPath, hearts: hearts,
     update: update, draw: draw,
     quake: function (v) { shake = Math.max(shake, v); },
     offset: function () { return shake > 0 ? { x: X.rand(-shake, shake), y: X.rand(-shake, shake) } : { x: 0, y: 0 }; },
